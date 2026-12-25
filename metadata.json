@@ -1,0 +1,6 @@
+{
+  "name": "TrailTalk",
+  "description": "Ad-free mountain biking forum client for browsing, reading, replying, and sharing trail photos across online MTB communities.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
