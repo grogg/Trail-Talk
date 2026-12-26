@@ -26,10 +26,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.AddPhotoAlternate
-import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Close
@@ -55,6 +55,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -215,6 +216,7 @@ fun ForumBrowseScreen(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier
+              .minimumInteractiveComponentSize()
               .clip(CircleShape)
               .clickable { isForumMenuExpanded = !isForumMenuExpanded }
               .testTag("browse_forum_switcher"),
@@ -254,7 +256,7 @@ fun ForumBrowseScreen(
             },
             leadingIcon = {
               Icon(
-                imageVector = if (browserState.cleanReaderActive) Icons.Default.Article else Icons.Default.Web,
+                imageVector = if (browserState.cleanReaderActive) Icons.AutoMirrored.Filled.Article else Icons.Default.Web,
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
               )
@@ -272,6 +274,7 @@ fun ForumBrowseScreen(
               MaterialTheme.colorScheme.surfaceVariant
             },
             modifier = Modifier
+              .minimumInteractiveComponentSize()
               .clip(CircleShape)
               .clickable(onClick = onOpenAdShieldSheet)
               .testTag("ad_shield_pill"),
@@ -559,15 +562,8 @@ fun ForumBrowseScreen(
         }
       }
 
-      val lowerUrl = browserState.currentUrl.lowercase()
       val isViewingThread = browserState.parsedThread != null ||
-        lowerUrl.contains("/threads/") ||
-        lowerUrl.contains("/thread/") ||
-        lowerUrl.contains("/topic/") ||
-        lowerUrl.contains("showthread.php") ||
-        lowerUrl.contains("/forum/discuss/") ||
-        lowerUrl.contains("listcomments") ||
-        lowerUrl.contains("threadid=")
+        ForumCatalog.isThreadUrl(browserState.currentUrl)
       val canShowThreadActions = browserState.isLoggedIn && isViewingThread && browserState.canReply
 
       if (canShowThreadActions) {
@@ -828,7 +824,7 @@ private fun CleanReaderView(
           verticalArrangement = Arrangement.Center,
         ) {
           Icon(
-            imageVector = Icons.Default.Article,
+            imageVector = Icons.AutoMirrored.Filled.Article,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(48.dp),

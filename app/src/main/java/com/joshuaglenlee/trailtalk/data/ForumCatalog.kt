@@ -208,4 +208,25 @@ object ForumCatalog {
       isCustom = true,
     )
   }
+
+  fun isThreadUrl(url: String): Boolean {
+    val lower = url.lowercase()
+    return lower.contains("/threads/") ||
+      lower.contains("/thread/") ||
+      lower.contains("/topic/") ||
+      lower.contains("showthread.php") ||
+      lower.contains("/forum/discuss/") ||
+      lower.contains("listcomments") ||
+      lower.contains("threadid=") ||
+      lower.contains("?t=")
+  }
+
+  fun isBoardUrl(url: String): Boolean {
+    val lower = url.lowercase()
+    return lower.contains("/forums/") ||
+      lower.contains("/forum/") ||
+      lower.contains("listthreads") ||
+      lower.contains("forumid=") ||
+      lower.contains("forumdisplay.php")
+  }
 }

@@ -1,7 +1,9 @@
 package com.joshuaglenlee.trailtalk
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -20,6 +22,7 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -72,7 +75,10 @@ private data class TrailNavItem(
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    enableEdgeToEdge()
+    enableEdgeToEdge(
+      statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+      navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+    )
     setContent {
       TrailTalkTheme {
         TrailTalkApp()
@@ -258,7 +264,7 @@ fun TrailTalkApp(
 
           if (!isBrowseTab) {
             Surface(
-              color = androidx.compose.material3.MaterialTheme.colorScheme.background,
+              color = MaterialTheme.colorScheme.background,
               modifier = Modifier
                 .fillMaxSize()
                 .zIndex(0.5f)

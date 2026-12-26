@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -57,7 +58,10 @@ fun ImageViewerDialog(
 
   Dialog(
     onDismissRequest = onDismiss,
-    properties = DialogProperties(usePlatformDefaultWidth = false),
+    properties = DialogProperties(
+      usePlatformDefaultWidth = false,
+      decorFitsSystemWindows = false,
+    ),
   ) {
     Box(
       modifier = Modifier
@@ -75,6 +79,7 @@ fun ImageViewerDialog(
         modifier = Modifier
           .fillMaxWidth()
           .statusBarsPadding()
+          .displayCutoutPadding()
           .padding(horizontal = 16.dp, vertical = 12.dp)
           .align(Alignment.TopCenter),
         horizontalArrangement = Arrangement.SpaceBetween,

@@ -31,3 +31,8 @@ val OutlineDark = Color(0xFF39463D)
 
 val ShieldEmerald = Color(0xFF1E8E5A)
 val ErrorCrimson = Color(0xFFBA1A1A)
+val ErrorPink = Color(0xFFFFB4AB)
+val PineInkDark = Color(0xFF06291A)
+val AmberInkDark = Color(0xFF3A1A00)
+val AmberInkLight = Color(0xFF4A2000)
+val AmberContainerDark = Color(0xFF532807)

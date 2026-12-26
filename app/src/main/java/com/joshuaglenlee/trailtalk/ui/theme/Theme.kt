@@ -1,5 +1,7 @@
 package com.joshuaglenlee.trailtalk.ui.theme
 
+import android.app.Activity
+import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -7,17 +9,20 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 
 private val TrailDarkColorScheme = darkColorScheme(
   primary = PineDarkAccent,
-  onPrimary = Color(0xFF06291A),
+  onPrimary = PineInkDark,
   primaryContainer = PineDeep,
   onPrimaryContainer = PineSoft,
   secondary = TrailAmberDark,
-  onSecondary = Color(0xFF3A1A00),
-  secondaryContainer = Color(0xFF532807),
+  onSecondary = AmberInkDark,
+  secondaryContainer = AmberContainerDark,
   onSecondaryContainer = TrailAmberSoft,
   tertiary = MossSage,
   onTertiary = Color.White,
@@ -28,7 +33,7 @@ private val TrailDarkColorScheme = darkColorScheme(
   surfaceVariant = ForestNightSurfaceHigh,
   onSurfaceVariant = BirchMuted,
   outline = OutlineDark,
-  error = Color(0xFFFFB4AB),
+  error = ErrorPink,
 )
 
 private val TrailLightColorScheme = lightColorScheme(
@@ -39,7 +44,7 @@ private val TrailLightColorScheme = lightColorScheme(
   secondary = TrailAmber,
   onSecondary = Color.White,
   secondaryContainer = TrailAmberSoft,
-  onSecondaryContainer = Color(0xFF4A2000),
+  onSecondaryContainer = AmberInkLight,
   tertiary = PineMedium,
   onTertiary = Color.White,
   tertiaryContainer = MossContainer,
@@ -67,6 +72,21 @@ fun TrailTalkTheme(
   content: @Composable () -> Unit,
 ) {
   val colorScheme = if (darkTheme) TrailDarkColorScheme else TrailLightColorScheme
+  val view = LocalView.current
+  if (!view.isInEditMode) {
+    SideEffect {
+      val window = generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }
+        .filterIsInstance<Activity>()
+        .firstOrNull()
+        ?.window
+      if (window != null) {
+        WindowCompat.getInsetsController(window, view).apply {
+          isAppearanceLightStatusBars = !darkTheme
+          isAppearanceLightNavigationBars = !darkTheme
+        }
+      }
+    }
+  }
 
   MaterialTheme(
     colorScheme = colorScheme,

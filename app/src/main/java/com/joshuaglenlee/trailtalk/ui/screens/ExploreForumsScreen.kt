@@ -44,6 +44,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -351,6 +352,7 @@ private fun TrailHeroHeader(
         modifier = Modifier
           .align(Alignment.TopEnd)
           .padding(14.dp)
+          .minimumInteractiveComponentSize()
           .clip(CircleShape)
           .clickable(onClick = onOpenAdShieldSheet)
           .testTag("hero_ad_shield_badge"),

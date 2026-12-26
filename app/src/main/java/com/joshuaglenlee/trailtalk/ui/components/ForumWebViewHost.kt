@@ -48,6 +48,7 @@ import com.joshuaglenlee.trailtalk.data.MtbForum
 import com.joshuaglenlee.trailtalk.viewmodel.WebActionCommand
 import kotlinx.coroutines.flow.Flow
 import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
@@ -146,7 +147,6 @@ fun rememberRetainedForumWebView(
       settings.apply {
         javaScriptEnabled = true
         domStorageEnabled = true
-        databaseEnabled = true
         allowContentAccess = true
         allowFileAccess = false
         useWideViewPort = true
@@ -190,45 +190,14 @@ fun rememberRetainedForumWebView(
       }
 
       addJavascriptInterface(
-        object {
-          @JavascriptInterface
-          fun onImageClicked(clickedUrl: String, allUrlsJson: String) {
-            mainHandler.post {
-              val urls = runCatching {
-                val arr = JSONArray(allUrlsJson)
-                buildList {
-                  for (i in 0 until arr.length()) {
-                    val u = arr.optString(i)
-                    if (u.isNotBlank()) add(u)
-                  }
-                }
-              }.getOrDefault(listOf(clickedUrl))
-              currentOnImageClicked(clickedUrl, urls)
-            }
-          }
-
-          @JavascriptInterface
-          fun onPageParsed(jsonPayload: String) {
-            mainHandler.post {
-              currentOnDomExtracted(jsonPayload)
-            }
-          }
-
-          @JavascriptInterface
-          fun onCosmeticBlocked(count: Int) {
-            mainHandler.post {
-              currentOnBlocked("dom-cosmetic", count)
-            }
-          }
-
-          @JavascriptInterface
-          fun onChallengeDetected() {
-            isChallengeInProgress.set(true)
-            mainHandler.post {
-              currentOnChallengeDetected()
-            }
-          }
-        },
+        TrailTalkJsBridge(
+          mainHandler = mainHandler,
+          isChallengeInProgress = isChallengeInProgress,
+          onImageClickedCallback = { clickedUrl, urls -> currentOnImageClicked(clickedUrl, urls) },
+          onDomExtractedCallback = { payload -> currentOnDomExtracted(payload) },
+          onCosmeticBlockedCallback = { count -> currentOnBlocked("dom-cosmetic", count) },
+          onChallengeDetectedCallback = { currentOnChallengeDetected() },
+        ),
         "TrailTalkBridge",
       )
 
@@ -487,7 +456,7 @@ fun rememberRetainedForumWebView(
           webView.evaluateJavascript("if (window.__trailTalkReextract) window.__trailTalkReextract();", null)
         }
         is WebActionCommand.SubmitReply -> {
-          val escaped = org.json.JSONObject.quote(command.text)
+          val escaped = JSONObject.quote(command.text)
           webView.evaluateJavascript(
             "window.__trailTalkSubmitReply ? window.__trailTalkSubmitReply($escaped) : 'no_bridge';",
           ) { result ->
@@ -561,6 +530,53 @@ fun openInCustomTab(context: Context, url: String, toolbarColorArgb: Int? = null
   }.onFailure {
     runCatching {
       context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+    }
+  }
+}
+
+private class TrailTalkJsBridge(
+  private val mainHandler: Handler,
+  private val isChallengeInProgress: AtomicBoolean,
+  private val onImageClickedCallback: (String, List<String>) -> Unit,
+  private val onDomExtractedCallback: (String) -> Unit,
+  private val onCosmeticBlockedCallback: (Int) -> Unit,
+  private val onChallengeDetectedCallback: () -> Unit,
+) {
+  @JavascriptInterface
+  fun onImageClicked(clickedUrl: String, allUrlsJson: String) {
+    mainHandler.post {
+      val urls = runCatching {
+        val arr = JSONArray(allUrlsJson)
+        buildList {
+          for (i in 0 until arr.length()) {
+            val u = arr.optString(i)
+            if (u.isNotBlank()) add(u)
+          }
+        }
+      }.getOrDefault(listOf(clickedUrl))
+      onImageClickedCallback(clickedUrl, urls)
+    }
+  }
+
+  @JavascriptInterface
+  fun onPageParsed(jsonPayload: String) {
+    mainHandler.post {
+      onDomExtractedCallback(jsonPayload)
+    }
+  }
+
+  @JavascriptInterface
+  fun onCosmeticBlocked(count: Int) {
+    mainHandler.post {
+      onCosmeticBlockedCallback(count)
+    }
+  }
+
+  @JavascriptInterface
+  fun onChallengeDetected() {
+    isChallengeInProgress.set(true)
+    mainHandler.post {
+      onChallengeDetectedCallback()
     }
   }
 }

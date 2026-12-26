@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -70,9 +71,7 @@ class TrailTalkViewModel(application: Application) : AndroidViewModel(applicatio
   private val parser = ForumParser()
 
   val allForums: StateFlow<List<MtbForum>> = prefs.customForumsFlow
-    .combine(MutableStateFlow(ForumCatalog.builtInForums)) { custom, builtIn ->
-      builtIn + custom
-    }
+    .map { custom -> ForumCatalog.builtInForums + custom }
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ForumCatalog.builtInForums)
 
   val activeForum: StateFlow<MtbForum> = combine(
@@ -274,10 +273,10 @@ class TrailTalkViewModel(application: Application) : AndroidViewModel(applicatio
       )
     }
     val resolvedTitle = _browserState.value.pageTitle
-    val isForumContentPage = isThreadUrl(url) || isBoardUrl(url)
+    val isForumContentPage = ForumCatalog.isThreadUrl(url) || ForumCatalog.isBoardUrl(url)
     if (isForumContentPage) {
       val matchedForum = ForumCatalog.resolveForumForUrl(url, allForums.value) ?: activeForum.value
-      val type = if (isThreadUrl(url)) SavedItemType.THREAD else SavedItemType.FORUM
+      val type = if (ForumCatalog.isThreadUrl(url)) SavedItemType.THREAD else SavedItemType.FORUM
       viewModelScope.launch {
         prefs.recordHistory(
           SavedForumItem(
@@ -390,7 +389,7 @@ class TrailTalkViewModel(application: Application) : AndroidViewModel(applicatio
   fun toggleBookmarkCurrent() {
     val state = _browserState.value
     val url = state.currentUrl
-    val type = if (isThreadUrl(url) || state.parsedThread != null) SavedItemType.THREAD else SavedItemType.FORUM
+    val type = if (ForumCatalog.isThreadUrl(url) || state.parsedThread != null) SavedItemType.THREAD else SavedItemType.FORUM
     val matchedForum = ForumCatalog.resolveForumForUrl(url, allForums.value) ?: activeForum.value
     val boardOrSubtitle = state.parsedThread?.forumName
       ?.takeIf { it.isNotBlank() }
@@ -481,26 +480,5 @@ class TrailTalkViewModel(application: Application) : AndroidViewModel(applicatio
 
   fun notifyMessage(message: String) {
     _snackbarEvents.tryEmit(message)
-  }
-
-  private fun isThreadUrl(url: String): Boolean {
-    val lower = url.lowercase()
-    return lower.contains("/threads/") ||
-      lower.contains("/thread/") ||
-      lower.contains("/topic/") ||
-      lower.contains("showthread.php") ||
-      lower.contains("/forum/discuss/") ||
-      lower.contains("listcomments") ||
-      lower.contains("threadid=") ||
-      lower.contains("?t=")
-  }
-
-  private fun isBoardUrl(url: String): Boolean {
-    val lower = url.lowercase()
-    return lower.contains("/forums/") ||
-      lower.contains("/forum/") ||
-      lower.contains("listthreads") ||
-      lower.contains("forumid=") ||
-      lower.contains("forumdisplay.php")
   }
 }
